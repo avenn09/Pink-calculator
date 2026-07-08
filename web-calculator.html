@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .calculator {
+            background: #FFB6C1;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+            width: 320px;
+        }
+        
+        .display {
+            background: #FF69B4;
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            text-align: right;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        button {
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .number {
+            background: white;
+            color: #FF1493;
+        }
+        
+        .operator {
+            background: #FF69B4;
+            color: white;
+        }
+        
+        .special {
+            background: #FF1493;
+            color: white;
+        }
+        
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="special" onclick="clearDisplay()">C</button>
+            <button class="special" onclick="toggleSign()">±</button>
+            <button class="special" onclick="percentage()">%</button>
+            <button class="operator" onclick="appendOperator('÷')">÷</button>
+            
+            <button class="number" onclick="appendNumber('7')">7</button>
+            <button class="number" onclick="appendNumber('8')">8</button>
+            <button class="number" onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('×')">×</button>
+            
+            <button class="number" onclick="appendNumber('4')">4</button>
+            <button class="number" onclick="appendNumber('5')">5</button>
+            <button class="number" onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+            
+            <button class="number" onclick="appendNumber('1')">1</button>
+            <button class="number" onclick="appendNumber('2')">2</button>
+            <button class="number" onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button class="number zero" onclick="appendNumber('0')">0</button>
+            <button class="number" onclick="appendNumber('.')">.</button>
+            <button class="special" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let current = '0';
+        const display = document.getElementById('display');
+        
+        function updateDisplay() {
+            display.textContent = current;
+        }
+        
+        function clearDisplay() {
+            current = '0';
+            updateDisplay();
+        }
+        
+        function appendNumber(num) {
+            if (current === '0' && num !== '.') {
+                current = num;
+            } else if (num === '.' && current.split(/[\+\-\×÷]/).pop().includes('.')) {
+                return;
+            } else {
+                current += num;
+            }
+            updateDisplay();
+        }
+        
+        function appendOperator(op) {
+            if (current && !current.endsWith('÷') && !current.endsWith('×') && 
+                !current.endsWith('-') && !current.endsWith('+')) {
+                current += op;
+                updateDisplay();
+            }
+        }
+        
+        function toggleSign() {
+            if (current !== '0') {
+                if (current.startsWith('-')) {
+                    current = current.slice(1);
+                } else {
+                    current = '-' + current;
+                }
+                updateDisplay();
+            }
+        }
+        
+        function percentage() {
+            try {
+                current = String(parseFloat(current) / 100);
+                updateDisplay();
+            } catch (e) {
+                current = 'Error';
+                updateDisplay();
+            }
+        }
+        
+        function calculate() {
+            try {
+                let expression = current.replace('×', '*').replace('÷', '/');
+                let result = eval(expression);
+                current = String(result);
+                updateDisplay();
+            } catch (e) {
+                current = 'Error';
+                updateDisplay();
+                setTimeout(() => {
+                    current = '0';
+                    updateDisplay();
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
